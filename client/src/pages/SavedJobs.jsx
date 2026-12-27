@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import axios from '../utils/axios.js';
 import useAuthStore from '../store/authStore';
 
 const C = {
@@ -20,7 +20,7 @@ const SavedJobCard = ({ job, onUnsave }) => {
         e.stopPropagation();
         setRemoving(true);
         try {
-            await axios.post(`/api/jobs/${job._id}/save`, {}, { withCredentials: true });
+            await axios.post(`/jobs/${job._id}/save`, {}, { withCredentials: true });
             onUnsave(job._id);
         } catch (err) {
             console.error('Unsave error:', err);

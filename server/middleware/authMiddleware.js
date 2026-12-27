@@ -1,47 +1,60 @@
 import jwt from 'jsonwebtoken';
+import User from '../models/User.js';
 
-// ──────────────────────────────────────────
-// 🔐 Protect Route — must be logged in
-// ──────────────────────────────────────────
-export const protect = (req, res, next) => {
+// Protect authenticated routes
+export const protect = async (req, res, next) => {
     try {
-        // 1. Get token from cookie
         const token = req.cookies.token;
 
-        // 2. If no token, block the request
         if (!token) {
-            return res.status(401).json({ message: 'Not authorized, please login' });
+            return res.status(401).json({
+                message: 'Not authorized, please login',
+            });
         }
 
-        // 3. Verify the token is valid and not expired
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
-        // decoded will look like: { id: 'user123', role: 'jobseeker', iat: ..., exp: ... }
+        const decoded = jwt.verify(
+            token,
+            process.env.JWT_SECRET
+        );
 
-        // 4. Attach user info to request object
-        // Now any controller after this middleware can access req.user
-        req.user = decoded;
+        const user = await User.findById(decoded.id)
+            .select('_id role isActive');
 
-        // 5. Move to next middleware or controller
+        if (!user) {
+            return res.status(401).json({
+                message: 'User no longer exists',
+            });
+        }
+
+        if (user.isActive === false) {
+            return res.status(403).json({
+                message: 'Your account has been deactivated',
+            });
+        }
+
+        req.user = {
+            id: user._id.toString(),
+            role: user.role,
+        };
+
         next();
 
     } catch (error) {
-        console.error('Auth middleware error:', error);
-        res.status(401).json({ message: 'Token invalid or expired, please login again' });
+        return res.status(401).json({
+            message: 'Invalid or expired token, please login again',
+        });
     }
 };
 
-// ──────────────────────────────────────────
-// 🔒 Authorize — role based access
-// ──────────────────────────────────────────
+// Role-based authorization
 export const authorize = (...roles) => {
-    // This returns a middleware function
-    // ...roles means we can pass multiple roles like authorize('admin', 'recruiter')
     return (req, res, next) => {
-        if (!roles.includes(req.user.role)) {
+        if (!req.user || !roles.includes(req.user.role)) {
             return res.status(403).json({
-                message: `Access denied. Only ${roles.join(', ')} can do this.`
+                message: 'Access denied',
             });
         }
+
         next();
     };
 };

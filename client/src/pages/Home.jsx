@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import useAuthStore from '../store/authStore';
-import axios from 'axios';
+import axios from '../utils/axios.js';
 
 /* ─── colour tokens ──────────────────────────────────────────────── */
 const C = {
@@ -141,7 +141,7 @@ export default function Home() {
 
     /* fetch latest jobs */
     useEffect(() => {
-        axios.get('/api/jobs?limit=6&sort=latest')
+        axios.get('/jobs?limit=6&sort=latest')
             .then(r => {
                 const d = r.data;
                 const arr = Array.isArray(d) ? d

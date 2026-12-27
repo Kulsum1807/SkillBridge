@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import axios from 'axios';
+import axios from '../utils/axios.js';
 import useJobStore from '../store/jobStore';
 import useAuthStore from '../store/authStore';
 
@@ -27,7 +27,7 @@ const BookmarkBtn = ({ job, savedIds, onToggle }) => {
         if (loading) return;
         setLoading(true);
         try {
-            await axios.post(`/api/jobs/${job._id}/save`, {}, { withCredentials: true });
+            await axios.post(`/jobs/${job._id}/save`, {}, { withCredentials: true });
             onToggle(job._id);
         } catch (err) {
             console.error('Bookmark error:', err);
