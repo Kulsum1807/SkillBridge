@@ -19,6 +19,14 @@ const generateToken = (userId, role) => {
 export const register = async (req, res) => {
     try {
         const { name, email, password, role } = req.body;
+        const allowedRoles = ['jobseeker', 'recruiter', 'company'];
+        const selectedRole = role || 'jobseeker';
+
+        if (!allowedRoles.includes(selectedRole)) {
+            return res.status(400).json({
+                message: 'Invalid registration role',
+            });
+        }
 
         // 1. Check all fields are provided
         if (!name || !email || !password) {
@@ -41,7 +49,7 @@ export const register = async (req, res) => {
             name,
             email,
             password: hashedPassword,
-            role: role || 'jobseeker',    // default to jobseeker if no role given
+            role: selectedRole,
         });
 
         // 5. Generate JWT token
@@ -95,6 +103,11 @@ export const login = async (req, res) => {
         const isMatch = await bcrypt.compare(password, user.password);
         if (!isMatch) {
             return res.status(401).json({ message: 'Invalid email or password' });
+        }
+        if (user.isActive === false) {
+            return res.status(403).json({
+                message: 'Your account has been deactivated',
+            });
         }
 
         // 4. Generate token
