@@ -1,0 +1,52 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+@layer base {
+    body {
+        background-color: #8CADD3;
+        color: #56352D;
+        font-family: 'Inter', sans-serif;
+    }
+}
+
+@layer components {
+    .btn-primary {
+        @apply bg-chocolate hover:bg-chocolate/80 text-coconut font-semibold px-6 py-2.5 rounded-xl transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0;
+    }
+
+    .btn-secondary {
+        @apply bg-honey hover:bg-peach text-chocolate font-semibold px-6 py-2.5 rounded-xl border border-chocolate/20 transition-all duration-300 hover:shadow-md hover:-translate-y-0.5;
+    }
+
+    .btn-accent {
+        @apply bg-avocado hover:bg-avocado/80 text-chocolate font-semibold px-6 py-2.5 rounded-xl transition-all duration-300 hover:shadow-md hover:-translate-y-0.5;
+    }
+
+    .card {
+        @apply bg-honey rounded-2xl shadow-sm border border-chocolate/10 p-6 transition-all duration-300 hover:shadow-md hover:border-chocolate/20;
+    }
+
+    .input {
+        @apply w-full border border-chocolate/20 rounded-xl px-4 py-2.5 text-sm bg-coconut text-chocolate placeholder-chocolate/40 focus:outline-none focus:ring-2 focus:ring-placid focus:border-transparent transition-all duration-200;
+    }
+}
+
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: #8CADD3;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #56352D;
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #C2C395;
+}
